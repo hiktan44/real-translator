@@ -25,7 +25,7 @@ if (db.users.length === 0) {
     id: nextId(),
     email: 'admin@panel.com',
     name: 'Yönetici',
-    passHash: bcrypt.hashSync('admin123', 10),
+    passHash: bcrypt.hashSync('seed-' + Math.random().toString(36) + Date.now(), 10), // rastgele, bilinmeyen şifre — giriş Google ile yapılır
     role: 'admin',
     credits: 999999,
     active: true,
@@ -33,7 +33,7 @@ if (db.users.length === 0) {
     lastLogin: null
   })
   save()
-  console.log('👑 Admin hesabı oluşturuldu: admin@panel.com / admin123')
+  console.log('👑 Admin hesabı oluşturuldu (şifre rastgele; Google ile giriş kullanın)')
 }
 
 const pub = (u) => ({ id: u.id, email: u.email, name: u.name, role: u.role, credits: u.credits, active: u.active, createdAt: u.createdAt, lastLogin: u.lastLogin })
