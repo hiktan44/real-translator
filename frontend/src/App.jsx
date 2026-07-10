@@ -4,6 +4,7 @@ import Landing from './Landing.jsx'
 import Login from './Login.jsx'
 import Translator from './Translator.jsx'
 import Admin from './Admin.jsx'
+import InstallPrompt from './InstallPrompt.jsx'
 
 const T = {
   bar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px min(4vw,30px)', background: '#0b1020', borderBottom: '1px solid rgba(148,163,184,0.12)', fontFamily: "'Segoe UI',system-ui,sans-serif", position: 'sticky', top: 0, zIndex: 500 },
@@ -125,8 +126,8 @@ export default function App() {
   }, [])
 
   if (!token || !user) {
-    if (hash.startsWith('#/login')) return <Login onAuth={onAuth} />
-    return <Landing />
+    if (hash.startsWith('#/login')) return <><Login onAuth={onAuth} /><InstallPrompt /></>
+    return <><Landing /><InstallPrompt /></>
   }
 
   let page
@@ -153,6 +154,7 @@ export default function App() {
         </div>
       </div>
       {page}
+      <InstallPrompt />
     </div>
   )
 }
