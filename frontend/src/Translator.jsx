@@ -152,7 +152,10 @@ export default function Translator({ token, user, onCredits }) {
     tickRef.current = setInterval(tick, 60000)
   }
 
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY
+  const [apiKey, setApiKey] = useState(import.meta.env.VITE_GEMINI_API_KEY || '')
+  useEffect(() => {
+    api('/api/config').then(r => { if (r.geminiKey) setApiKey(r.geminiKey) }).catch(() => {})
+  }, [])
 
   useEffect(() => { if (inputBoxRef.current) inputBoxRef.current.scrollTop = inputBoxRef.current.scrollHeight }, [inputText])
   useEffect(() => { if (outputBoxRef.current) outputBoxRef.current.scrollTop = outputBoxRef.current.scrollHeight }, [translation])
