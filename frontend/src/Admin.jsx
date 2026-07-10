@@ -250,6 +250,10 @@ export default function Admin({ token }) {
             <label style={A.label}>Yeni Üyeye Hediye Kredi</label>
             <input style={{ ...A.input, width: '160px' }} type="number" value={settings.free_credits ?? ''} onChange={e => setSettings(s => ({ ...s, free_credits: e.target.value }))} />
 
+            <div style={{ ...A.cardTitle, marginTop: '26px' }}>🔑 Google ile Giriş</div>
+            <label style={A.label}>Google OAuth Client ID</label>
+            <input style={{ ...A.input, width: '100%', boxSizing: 'border-box' }} value={settings.google_client_id || ''} onChange={e => setSettings(s => ({ ...s, google_client_id: e.target.value }))} placeholder="xxxx.apps.googleusercontent.com" />
+
             <div style={{ ...A.cardTitle, marginTop: '26px' }}>💳 Stripe Ödeme Entegrasyonu</div>
             <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '8px' }}>
               Anahtarlarınızı <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noreferrer" style={{ color: '#60a5fa' }}>dashboard.stripe.com/apikeys</a> adresinden alın.

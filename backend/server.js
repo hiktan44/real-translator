@@ -93,6 +93,47 @@ app.post('/api/login', (req, res) => {
 
 app.get('/api/me', auth, (req, res) => res.json({ user: pub(req.user) }))
 
+// Herkese açık yapılandırma (frontend'in ihtiyaç duyduğu)
+app.get('/api/config', (req, res) => {
+  res.json({ googleClientId: db.settings.google_client_id || '' })
+})
+
+// Google ile giriş: frontend'den gelen kimlik jetonunu doğrula
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const { credential } = req.body
+    if (!credential) return res.status(400).json({ error: 'Google jetonu eksik' })
+    if (!db.settings.google_client_id) return res.status(400).json({ error: 'Google girişi yapılandırılmamış (Admin → Ayarlar)' })
+
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential))
+    const info = await r.json()
+    if (!r.ok || info.aud !== db.settings.google_client_id || info.email_verified !== 'true') {
+      return res.status(401).json({ error: 'Google doğrulaması başarısız' })
+    }
+
+    let user = db.users.find(u => u.email.toLowerCase() === info.email.toLowerCase())
+    if (!user) {
+      user = {
+        id: nextId(), email: info.email, name: info.name || info.email.split('@')[0],
+        passHash: bcrypt.hashSync('google-' + Math.random().toString(36), 10), role: 'user',
+        credits: Number(db.settings.free_credits) || 0,
+        active: true, createdAt: Date.now(), lastLogin: Date.now(), google: true
+      }
+      db.users.push(user)
+      addLog('info', `Google ile yeni kayıt: ${info.email}`, user.id)
+    } else {
+      if (!user.active) return res.status(403).json({ error: 'Hesabınız devre dışı' })
+      user.lastLogin = Date.now()
+      addLog('info', `Google ile giriş: ${info.email}`, user.id)
+    }
+    save()
+    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '30d' })
+    res.json({ token, user: pub(user) })
+  } catch (e) {
+    res.status(500).json({ error: 'Google girişi hatası: ' + e.message })
+  }
+})
+
 app.post('/api/me/password', auth, (req, res) => {
   const { oldPassword, newPassword } = req.body
   if (!bcrypt.compareSync(oldPassword || '', req.user.passHash)) {
@@ -271,7 +312,7 @@ app.get('/api/admin/settings', auth, adminOnly, (req, res) => {
 })
 
 app.post('/api/admin/settings', auth, adminOnly, (req, res) => {
-  const allowed = ['app_name', 'currency', 'free_credits', 'stripe_secret', 'stripe_public', 'iyzico_api_key', 'iyzico_secret']
+  const allowed = ['app_name', 'currency', 'free_credits', 'stripe_secret', 'stripe_public', 'iyzico_api_key', 'iyzico_secret', 'google_client_id']
   for (const k of allowed) {
     if (req.body[k] !== undefined && !String(req.body[k]).includes('••••')) {
       db.settings[k] = req.body[k]

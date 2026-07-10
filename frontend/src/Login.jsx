@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { api, saveAuth } from './api.js'
 
 const L = {
@@ -23,6 +23,41 @@ export default function Login({ onAuth }) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const googleDivRef = useRef(null)
+
+  // Google ile giriş butonu
+  useEffect(() => {
+    let cancelled = false
+    api('/api/config').then(({ googleClientId }) => {
+      if (!googleClientId || cancelled) return
+      const init = () => {
+        if (cancelled || !window.google?.accounts?.id || !googleDivRef.current) return
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: async (resp) => {
+            try {
+              const r = await api('/api/auth/google', { method: 'POST', body: { credential: resp.credential } })
+              saveAuth(r.token, r.user)
+              onAuth(r.token, r.user)
+              window.location.hash = '#/app'
+            } catch (e) { setError(e.message) }
+          }
+        })
+        window.google.accounts.id.renderButton(googleDivRef.current, {
+          theme: 'filled_black', size: 'large', width: 340, text: 'continue_with', locale: 'tr'
+        })
+      }
+      if (window.google?.accounts?.id) init()
+      else {
+        const s = document.createElement('script')
+        s.src = 'https://accounts.google.com/gsi/client'
+        s.async = true
+        s.onload = init
+        document.head.appendChild(s)
+      }
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -47,6 +82,13 @@ export default function Login({ onAuth }) {
         <div style={L.logo}>🎙️</div>
         <div style={L.title}>Realtime Translator</div>
         <div style={L.sub}>{isRegister ? 'Yeni hesap oluşturun' : 'Hesabınıza giriş yapın'}</div>
+
+        <div ref={googleDivRef} style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '14px 0 4px', color: '#64748b', fontSize: '12px' }}>
+          <div style={{ flex: 1, height: '1px', background: '#334155' }}></div>
+          veya e-posta ile
+          <div style={{ flex: 1, height: '1px', background: '#334155' }}></div>
+        </div>
 
         <form onSubmit={submit}>
           {isRegister && (
