@@ -98,6 +98,9 @@ app.get('/api/config', (req, res) => {
   res.json({ googleClientId: db.settings.google_client_id || '' })
 })
 
+// Bu e-postalar her zaman admin olur (deploy'da veri sıfırlansa bile)
+const ADMIN_EMAILS = ['admin@panel.com', 'hikmet044@gmail.com']
+
 // Google ile giriş: frontend'den gelen kimlik jetonunu doğrula
 app.post('/api/auth/google', async (req, res) => {
   try {
@@ -115,7 +118,8 @@ app.post('/api/auth/google', async (req, res) => {
     if (!user) {
       user = {
         id: nextId(), email: info.email, name: info.name || info.email.split('@')[0],
-        passHash: bcrypt.hashSync('google-' + Math.random().toString(36), 10), role: 'user',
+        passHash: bcrypt.hashSync('google-' + Math.random().toString(36), 10),
+        role: ADMIN_EMAILS.includes(info.email.toLowerCase()) ? 'admin' : 'user',
         credits: Number(db.settings.free_credits) || 0,
         active: true, createdAt: Date.now(), lastLogin: Date.now(), google: true
       }
@@ -123,6 +127,7 @@ app.post('/api/auth/google', async (req, res) => {
       addLog('info', `Google ile yeni kayıt: ${info.email}`, user.id)
     } else {
       if (!user.active) return res.status(403).json({ error: 'Hesabınız devre dışı' })
+      if (ADMIN_EMAILS.includes(info.email.toLowerCase())) user.role = 'admin'
       user.lastLogin = Date.now()
       addLog('info', `Google ile giriş: ${info.email}`, user.id)
     }
