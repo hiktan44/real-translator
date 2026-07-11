@@ -3,15 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Çevirist</title>
-    <meta name="description" content="Yapay zeka ile anlık sesli ve yazılı çeviri" />
+    <title>Çevirist — Anlık yapay zeka çevirmeniniz</title>
+    <meta name="description" content="Çevirist: 70+ dilde anlık sesli ve yazılı çeviri. Yapay zeka çevirmeniniz." />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#c2542c" />
-    <link rel="icon" type="image/png" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Çevirist" />
+    <meta property="og:title" content="Çevirist — Anlık yapay zeka çevirmeniniz" />
+    <meta property="og:description" content="70+ dilde anlık sesli ve yazılı çeviri. Kaydolan herkese 15 dakika hediye!" />
+    <meta property="og:type" content="website" />
   </head>
   <body>
     <div id="root"></div>
@@ -23,16 +28,5 @@
         })
       }
     </script>
-
-    <!-- Sesyaz sesli asistan widget'ı -->
-    <script>
-      window.VoiceBotConfig = {
-        position: 'bottom-right',
-        offsetBottom: 20,
-        offsetX: 20,
-        appUrl: 'https://sesyaz.com/?embed=true&agent=600b0d44'
-      };
-    </script>
-    <script src="https://sesyaz.com/voice-bot.js" async></script>
   </body>
 </html>

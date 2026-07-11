@@ -19,9 +19,9 @@ const defaults = {
     { id: 3, name: 'Kurumsal', credits: 3000, price: 899, active: true }
   ],
   settings: {
-    app_name: 'Realtime Translator',
+    app_name: 'Çevirist',
     currency: 'try',
-    free_credits: 10,
+    free_credits: 15,
     stripe_secret: '',
     stripe_public: '',
     iyzico_api_key: '',

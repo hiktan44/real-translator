@@ -80,6 +80,17 @@ const CSS3 = `
 .kp-cta .kp-h2 { color: #faf6ef; }
 .kp-cta .kp-sub { color: #b8a894; }
 .kp-footer { border-top: 1px solid #e8dfd0; padding: 30px; text-align: center; color: #9a8a75; font-size: 13px; }
+.kp-foot-wrap { background: #2b211a; color: #d9cbb8; padding: 50px min(6vw,60px) 0; }
+.kp-foot-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr; gap: 34px; }
+@media (max-width: 760px) { .kp-foot-grid { grid-template-columns: 1fr 1fr; gap: 26px; } }
+.kp-foot-brand { font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: #fff8f0; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.kp-foot-slogan { font-size: 13px; color: #b8a894; line-height: 1.7; max-width: 260px; }
+.kp-foot-h { font-size: 13px; font-weight: 700; color: #e8987a; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+.kp-foot-link { display: block; color: #d9cbb8; text-decoration: none; font-size: 14px; margin-bottom: 10px; cursor: pointer; transition: color .2s; background: none; border: none; padding: 0; text-align: left; font-family: inherit; }
+.kp-foot-link:hover { color: #fff8f0; }
+.kp-foot-bottom { max-width: 1100px; margin: 40px auto 0; border-top: 1px solid #4a3a2c; padding: 20px 0 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #b8a894; }
+.kp-foot-made a { color: #e8987a; text-decoration: none; font-weight: 700; }
+.kp-foot-made a:hover { text-decoration: underline; }
 .kp-big { padding: 17px 40px; font-size: 17px; }
 `
 
@@ -204,7 +215,7 @@ export default function Landing() {
       <style>{CSS + CSS2 + CSS3}</style>
 
       <nav className="kp-nav">
-        <div className="kp-logo">Çevir<span className="kp-acc">ist</span></div>
+        <div className="kp-logo" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><img src="/logo.svg" width="32" height="32" alt="Çevirist" /> Çevir<span className="kp-acc">ist</span></div>
         <div style={{ display: 'flex', gap: '12px' }}>
           <button className="kp-ghost" onClick={() => go('#/login')}>Giriş yap</button>
           <button className="kp-btn" onClick={() => go('#/login')}>Ücretsiz başla</button>
@@ -212,7 +223,7 @@ export default function Landing() {
       </nav>
 
       <header className="kp-hero">
-        <div className="kp-badge"><span className="kp-dot"></span>Yapay zeka ile gerçek zamanlı</div>
+        <div className="kp-badge"><span className="kp-dot"></span>Anlık yapay zeka çevirmeniniz</div>
         <h1 className="kp-h1">Her dili, konuşulduğu anda<br /><em>anlayın.</em></h1>
         <p className="kp-lead">
           Videolar, toplantılar, canlı yayınlar veya kendi konuşmanız — hepsi anadilinizde,
@@ -222,6 +233,7 @@ export default function Landing() {
           <button className="kp-btn kp-dark kp-big" onClick={() => go('#/login')}>Hemen deneyin →</button>
           <button className="kp-ghost kp-big" onClick={() => document.getElementById('ozellik')?.scrollIntoView({ behavior: 'smooth' })}>Nasıl çalışır?</button>
         </div>
+        <div style={{ marginTop: '16px', fontSize: '14px', color: '#c2542c', fontWeight: 700 }}>🎁 Kaydolan herkese 15 dakika hediye çeviri!</div>
         <VideoDemo />
       </header>
 
@@ -308,6 +320,43 @@ export default function Landing() {
       </section>
 
       <Reveal>
+        <section className="kp-section" style={{ paddingTop: '20px' }}>
+          <h2 className="kp-h2">Nerede <span className="kp-acc">nasıl çalışır?</span></h2>
+          <p className="kp-sub">Her cihaz için en uygun mod</p>
+          <div className="kp-grid" style={{ maxWidth: '820px', margin: '0 auto', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))' }}>
+            <div className="kp-card">
+              <div className="kp-ficon">💻</div>
+              <div className="kp-ftitle">Bilgisayarda — tam kullanım</div>
+              <div className="kp-fdesc">Ekran veya sekme sesini paylaşın: YouTube videoları, online toplantılar, canlı yayınlar anında çevrilsin. Mikrofon modu da ayrıca kullanılabilir. Tüm özellikler açık.</div>
+            </div>
+            <div className="kp-card">
+              <div className="kp-ficon">📱</div>
+              <div className="kp-ftitle">Telefonda — direkt çeviri</div>
+              <div className="kp-fdesc">Telefonlarda mikrofon modu çalışır: karşınızdaki kişiyi, çalan videoyu ya da toplantıyı telefonunuza dinletin, anında Türkçe'ye çevrilsin. Yüz yüze görüşme ve seyahat için birebir.</div>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="kp-section" style={{ paddingTop: '10px' }}>
+          <div style={{ maxWidth: '820px', margin: '0 auto', background: '#fff', border: '1px solid #e8dfd0', borderRadius: '20px', padding: '38px 32px', textAlign: 'center' }}>
+            <h2 className="kp-h2" style={{ fontSize: 'clamp(24px,3.5vw,34px)' }}>Merak ettiğiniz bir şey mi var?</h2>
+            <p className="kp-sub" style={{ marginBottom: '28px' }}>
+              Sorularınızı ana sayfadaki <b>sesli ve yazılı asistanımıza</b> sorabilir, ya da bir sorun yaşarsanız doğrudan <b>WhatsApp'tan</b> bize yazabilirsiniz. Buradayız!
+            </p>
+            <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a href={`https://wa.me/905389612944?text=${encodeURIComponent('Merhaba, Çevirist hakkında bilgi almak istiyorum.')}`} target="_blank" rel="noreferrer"
+                 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#25D366', color: '#fff', textDecoration: 'none', padding: '14px 26px', borderRadius: '12px', fontWeight: 700, fontSize: '15px' }}>
+                💬 WhatsApp'tan Yazın
+              </a>
+              <button className="kp-ghost kp-big" onClick={() => go('#/iletisim')}>Tüm iletişim kanalları</button>
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
         <div className="kp-cta">
           <h2 className="kp-h2" style={{ marginBottom: '14px' }}>Dil bariyerini <em style={{ color: '#e8987a' }}>bugün aşın</em></h2>
           <p className="kp-sub" style={{ marginBottom: '32px' }}>Kredi kartı gerekmez. Kayıt olun, hediye kredilerinizle hemen deneyin.</p>
@@ -315,9 +364,36 @@ export default function Landing() {
         </div>
       </Reveal>
 
-      <footer className="kp-footer">
-        Çevirist © 2026 — Yapay zeka teknolojisiyle güçlendirilmiştir
-      </footer>
+      <div className="kp-foot-wrap">
+        <div className="kp-foot-grid">
+          <div>
+            <div className="kp-foot-brand"><img src="/logo.svg" width="30" height="30" alt="Çevirist" /> Çevirist</div>
+            <div className="kp-foot-slogan">Anlık yapay zeka çevirmeniniz. 70+ dilde sesli ve yazılı çeviri, tarayıcınızda.</div>
+          </div>
+          <div>
+            <div className="kp-foot-h">Ürün</div>
+            <button className="kp-foot-link" onClick={() => document.getElementById('ozellik')?.scrollIntoView({ behavior: 'smooth' })}>Özellikler</button>
+            <button className="kp-foot-link" onClick={() => document.getElementById('fiyat')?.scrollIntoView({ behavior: 'smooth' })}>Fiyatlandırma</button>
+            <button className="kp-foot-link" onClick={() => go('#/login')}>Ücretsiz Dene</button>
+          </div>
+          <div>
+            <div className="kp-foot-h">Kurumsal</div>
+            <button className="kp-foot-link" onClick={() => go('#/hakkimizda')}>Hakkımızda</button>
+            <button className="kp-foot-link" onClick={() => go('#/iletisim')}>İletişim</button>
+          </div>
+          <div>
+            <div className="kp-foot-h">Yasal</div>
+            <button className="kp-foot-link" onClick={() => go('#/gizlilik')}>Gizlilik Politikası</button>
+            <button className="kp-foot-link" onClick={() => go('#/kvkk')}>KVKK Aydınlatma Metni</button>
+            <button className="kp-foot-link" onClick={() => go('#/kullanim')}>Kullanım Şartları</button>
+            <button className="kp-foot-link" onClick={() => go('#/mesafeli')}>Mesafeli Satış Sözleşmesi</button>
+          </div>
+        </div>
+        <div className="kp-foot-bottom">
+          <div>© 2026 Çevirist · Strateji Danışmanlık Hiz. San. ve Tic. A.Ş.</div>
+          <div className="kp-foot-made">Türkiye'de ❤️ ile üretilmiştir · <a href="https://thirdhand.com.tr" target="_blank" rel="noreferrer">THIRDHAND AI</a></div>
+        </div>
+      </div>
     </div>
   )
 }

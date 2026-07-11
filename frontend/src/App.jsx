@@ -1,10 +1,22 @@
 import React, { useState, useEffect } from 'react'
 import { api, loadAuth, saveAuth, clearAuth } from './api.js'
 import Landing from './Landing.jsx'
+import { Gizlilik, KVKK, Kullanim, Mesafeli, Hakkimizda, Iletisim } from './Legal.jsx'
+
+function legalPage(hash) {
+  if (hash.startsWith('#/gizlilik')) return <Gizlilik />
+  if (hash.startsWith('#/kvkk')) return <KVKK />
+  if (hash.startsWith('#/kullanim')) return <Kullanim />
+  if (hash.startsWith('#/mesafeli')) return <Mesafeli />
+  if (hash.startsWith('#/hakkimizda')) return <Hakkimizda />
+  if (hash.startsWith('#/iletisim')) return <Iletisim />
+  return null
+}
 import Login from './Login.jsx'
 import Translator from './Translator.jsx'
 import Admin from './Admin.jsx'
 import InstallPrompt from './InstallPrompt.jsx'
+import WhatsAppButton from './WhatsAppButton.jsx'
 
 const T = {
   bar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px min(4vw,30px)', background: '#0b1020', borderBottom: '1px solid rgba(148,163,184,0.12)', fontFamily: "'Segoe UI',system-ui,sans-serif", position: 'sticky', top: 0, zIndex: 500 },
@@ -125,9 +137,12 @@ export default function App() {
     if (token) api('/api/me', { token }).then(r => setUser(r.user)).catch(() => logout())
   }, [])
 
+  const lp = legalPage(hash)
+  if (lp) return lp
+
   if (!token || !user) {
-    if (hash.startsWith('#/login')) return <><Login onAuth={onAuth} /><InstallPrompt /></>
-    return <><Landing /><InstallPrompt /></>
+    if (hash.startsWith('#/login')) return <><Login onAuth={onAuth} /><InstallPrompt /><WhatsAppButton /></>
+    return <><Landing /><InstallPrompt /><WhatsAppButton /></>
   }
 
   let page
@@ -155,6 +170,7 @@ export default function App() {
       </div>
       {page}
       <InstallPrompt />
+      <WhatsAppButton />
     </div>
   )
 }

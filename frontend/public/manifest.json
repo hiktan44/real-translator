@@ -1,7 +1,7 @@
 {
   "name": "Çevirist",
   "short_name": "Çevirist",
-  "description": "Yapay zeka ile anlık sesli ve yazılı çeviri",
+  "description": "Anlık yapay zeka çevirmeniniz — 70+ dilde sesli ve yazılı çeviri",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
