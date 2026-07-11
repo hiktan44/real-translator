@@ -381,7 +381,7 @@ export default function Translator({ token, user, onCredits }) {
         }`}</style>
       <div style={S.container}>
         <div style={S.header}>
-          <h1 style={S.title}>🎙️ Realtime Translator</h1>
+          <h1 style={S.title}>🎙️ Çevirist</h1>
           <div style={S.subtitle}>Yapay zeka ile anlık sesli + yazılı çeviri</div>
           {user?.role === 'admin' && <button style={S.gear} onClick={() => setShowSettings(true)} title="Model Ayarları">⚙️</button>}
         </div>

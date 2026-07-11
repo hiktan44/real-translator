@@ -204,7 +204,7 @@ export default function Landing() {
       <style>{CSS + CSS2 + CSS3}</style>
 
       <nav className="kp-nav">
-        <div className="kp-logo">Realtime<span className="kp-acc">Translator</span></div>
+        <div className="kp-logo">Çevir<span className="kp-acc">ist</span></div>
         <div style={{ display: 'flex', gap: '12px' }}>
           <button className="kp-ghost" onClick={() => go('#/login')}>Giriş yap</button>
           <button className="kp-btn" onClick={() => go('#/login')}>Ücretsiz başla</button>
@@ -316,7 +316,7 @@ export default function Landing() {
       </Reveal>
 
       <footer className="kp-footer">
-        Realtime Translator © 2026 — Yapay zeka teknolojisiyle güçlendirilmiştir
+        Çevirist © 2026 — Yapay zeka teknolojisiyle güçlendirilmiştir
       </footer>
     </div>
   )

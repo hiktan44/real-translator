@@ -1,6 +1,6 @@
 {
-  "name": "Realtime Translator",
-  "short_name": "RTranslator",
+  "name": "Çevirist",
+  "short_name": "Çevirist",
   "description": "Yapay zeka ile anlık sesli ve yazılı çeviri",
   "start_url": "/",
   "display": "standalone",

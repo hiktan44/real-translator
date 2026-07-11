@@ -80,7 +80,7 @@ export default function Login({ onAuth }) {
     <div style={L.page}>
       <div style={L.card}>
         <div style={L.logo}>🎙️</div>
-        <div style={L.title}>Realtime Translator</div>
+        <div style={L.title}>Çevirist</div>
         <div style={L.sub}>{isRegister ? 'Yeni hesap oluşturun' : 'Hesabınıza giriş yapın'}</div>
 
         <div ref={googleDivRef} style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}></div>

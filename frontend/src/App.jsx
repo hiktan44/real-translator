@@ -143,7 +143,7 @@ export default function App() {
         .rt-topbar > div:last-child { justify-content: center; }
       }`}</style>
       <div style={T.bar} className="rt-topbar">
-        <div style={T.logo} onClick={() => { window.location.hash = '#/app' }}>🎙️ Realtime Translator</div>
+        <div style={T.logo} onClick={() => { window.location.hash = '#/app' }}>🎙️ Çevirist</div>
         <div style={T.right}>
           <span style={T.credit}>⚡ {user.role === 'admin' ? '∞' : user.credits} kredi</span>
           <button style={T.btn('linear-gradient(90deg,#16a34a,#15803d)')} onClick={() => { window.location.hash = '#/credits' }}>💳 Kredi Yükle</button>
