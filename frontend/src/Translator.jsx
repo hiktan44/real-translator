@@ -38,6 +38,14 @@ const trSort = (a, b) => a.name.localeCompare(b.name, 'tr')
 const LANGS = ALL_LANGS
 const SOURCE_LANGS = [{ code: 'auto', name: '🌐 Otomatik Algıla', prompt: null }, ...ALL_LANGS]
 
+// Telefon/tablet algılama: sekme sesi paylaşımı (getDisplayMedia) mobil tarayıcılarda
+// ses vermediği için bu cihazlarda yalnızca mikrofon modu sunulur.
+const IS_MOBILE = typeof navigator !== 'undefined' && (
+  /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|Windows Phone/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent)) ||
+  !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
+)
+
 const MODELS = [
   'gemini-3.5-live-translate-preview',
   'gemini-2.5-flash-native-audio-preview-09-2025'
@@ -105,7 +113,7 @@ const S = {
 }
 
 export default function Translator({ token, user, onCredits }) {
-  const [mode, setMode] = useState('screen')
+  const [mode, setMode] = useState(IS_MOBILE ? 'mic' : 'screen')
   const [isActive, setIsActive] = useState(false)
   const [connecting, setConnecting] = useState(false)
   const [inputText, setInputText] = useState('')
@@ -381,10 +389,22 @@ export default function Translator({ token, user, onCredits }) {
         {error && <div style={S.error}>⚠️ {error}</div>}
 
         <div style={S.card}>
-          <div style={S.modeRow}>
-            <button style={S.modeBtn(mode === 'screen')} onClick={() => !isActive && setMode('screen')}>🖥 Ekran / Sekme Sesi</button>
-            <button style={S.modeBtn(mode === 'mic')} onClick={() => !isActive && setMode('mic')}>🎤 Mikrofon</button>
-          </div>
+          {IS_MOBILE ? (
+            <div style={{ marginBottom: '16px' }}>
+              <div style={S.modeRow}>
+                <button style={S.modeBtn(true)}>🎤 Mikrofon</button>
+              </div>
+              <div style={{ fontSize: '12px', color: '#94a3b8', textAlign: 'center', lineHeight: 1.6, background: 'rgba(37,99,235,0.12)', border: '1px solid rgba(96,165,250,0.25)', borderRadius: '10px', padding: '10px 14px' }}>
+                💡 Telefon ve tabletlerde yalnızca mikrofon modu çalışır. Çevirmek istediğiniz sesi (video, konuşma, toplantı) telefonun mikrofonuna dinletin.
+                Sekme / ekran sesi çevirisi için bilgisayardan giriş yapın.
+              </div>
+            </div>
+          ) : (
+            <div style={S.modeRow}>
+              <button style={S.modeBtn(mode === 'screen')} onClick={() => !isActive && setMode('screen')}>🖥 Ekran / Sekme Sesi</button>
+              <button style={S.modeBtn(mode === 'mic')} onClick={() => !isActive && setMode('mic')}>🎤 Mikrofon</button>
+            </div>
+          )}
 
           <div style={S.langRow} className="rt-langrow">
             <div>

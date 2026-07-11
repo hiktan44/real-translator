@@ -95,11 +95,24 @@ export default function Admin({ token }) {
   const maxRev = stats ? Math.max(...stats.days.map(d => d.revenue), 1) : 1
 
   return (
-    <div style={A.page}>
+    <div style={A.page} className="adm-page">
+      <style>{`
+        @media (max-width: 640px) {
+          .adm-page { padding: 12px 10px !important; }
+          .adm-tabs { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+          .adm-tabs button { flex: 0 0 auto; white-space: nowrap; padding: 9px 13px !important; font-size: 13px !important; }
+          .adm-title { font-size: 21px !important; }
+          .adm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+          .adm-scroll table { min-width: 620px; }
+          .adm-stat { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+          .adm-stat > div { padding: 14px !important; }
+          .adm-stat .adm-sv { font-size: 22px !important; }
+        }
+      `}</style>
       <div style={A.container}>
-        <div style={A.title}>📊 Yönetim Paneli</div>
+        <div style={A.title} className="adm-title">📊 Yönetim Paneli</div>
 
-        <div style={A.tabs}>
+        <div style={A.tabs} className="adm-tabs">
           {[['genel', '📈 Genel Bakış'], ['kullanicilar', '👥 Kullanıcılar'], ['loglar', '📜 Loglar'], ['odemeler', '💳 Ödemeler'], ['planlar', '🏷 Planlar'], ['ayarlar', '⚙️ Ayarlar']].map(([k, l]) => (
             <button key={k} style={A.tab(tab === k)} onClick={() => setTab(k)}>{l}</button>
           ))}
@@ -110,11 +123,11 @@ export default function Admin({ token }) {
 
         {tab === 'genel' && stats && (
           <>
-            <div style={A.statGrid}>
-              <div style={A.statCard('#60a5fa')}><div style={A.statVal}>{stats.totalUsers}</div><div style={A.statLbl}>Toplam Kullanıcı</div></div>
-              <div style={A.statCard('#4ade80')}><div style={A.statVal}>{stats.activeToday}</div><div style={A.statLbl}>Bugün Aktif</div></div>
-              <div style={A.statCard('#a78bfa')}><div style={A.statVal}>{stats.totalMinutes} dk</div><div style={A.statLbl}>Toplam Kullanım</div></div>
-              <div style={A.statCard('#fbbf24')}><div style={A.statVal}>{stats.totalRevenue.toFixed(0)} ₺</div><div style={A.statLbl}>Toplam Gelir ({stats.paymentsCount} ödeme)</div></div>
+            <div style={A.statGrid} className="adm-stat">
+              <div style={A.statCard('#60a5fa')}><div style={A.statVal} className="adm-sv">{stats.totalUsers}</div><div style={A.statLbl}>Toplam Kullanıcı</div></div>
+              <div style={A.statCard('#4ade80')}><div style={A.statVal} className="adm-sv">{stats.activeToday}</div><div style={A.statLbl}>Bugün Aktif</div></div>
+              <div style={A.statCard('#a78bfa')}><div style={A.statVal} className="adm-sv">{stats.totalMinutes} dk</div><div style={A.statLbl}>Toplam Kullanım</div></div>
+              <div style={A.statCard('#fbbf24')}><div style={A.statVal} className="adm-sv">{stats.totalRevenue.toFixed(0)} ₺</div><div style={A.statLbl}>Toplam Gelir ({stats.paymentsCount} ödeme)</div></div>
             </div>
 
             <div style={A.card}>
@@ -144,7 +157,7 @@ export default function Admin({ token }) {
         )}
 
         {tab === 'kullanicilar' && (
-          <div style={{ ...A.card, overflowX: 'auto' }}>
+          <div style={A.card} className="adm-scroll">
             <table style={A.table}>
               <thead><tr>
                 <th style={A.th}>Kullanıcı</th><th style={A.th}>Rol</th><th style={A.th}>Kredi</th>
@@ -179,7 +192,7 @@ export default function Admin({ token }) {
         )}
 
         {tab === 'loglar' && (
-          <div style={{ ...A.card, overflowX: 'auto' }}>
+          <div style={A.card} className="adm-scroll">
             <table style={A.table}>
               <thead><tr><th style={A.th}>Zaman</th><th style={A.th}>Seviye</th><th style={A.th}>Kullanıcı</th><th style={A.th}>Mesaj</th></tr></thead>
               <tbody>
@@ -197,7 +210,7 @@ export default function Admin({ token }) {
         )}
 
         {tab === 'odemeler' && (
-          <div style={{ ...A.card, overflowX: 'auto' }}>
+          <div style={A.card} className="adm-scroll">
             <table style={A.table}>
               <thead><tr><th style={A.th}>Zaman</th><th style={A.th}>Kullanıcı</th><th style={A.th}>Plan</th><th style={A.th}>Tutar</th><th style={A.th}>Kredi</th><th style={A.th}>Sağlayıcı</th></tr></thead>
               <tbody>
@@ -218,7 +231,7 @@ export default function Admin({ token }) {
         )}
 
         {tab === 'planlar' && (
-          <div style={A.card}>
+          <div style={A.card} className="adm-scroll">
             <div style={A.cardTitle}>Fiyat Planları (kaydetmeyi unutmayın)</div>
             <table style={A.table}>
               <thead><tr><th style={A.th}>Ad</th><th style={A.th}>Kredi</th><th style={A.th}>Fiyat</th><th style={A.th}>Aktif</th></tr></thead>
