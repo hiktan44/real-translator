@@ -22,6 +22,15 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
+      window.VoiceBotConfig = {
+        position: 'bottom-right',
+        offsetBottom: 20,
+        offsetX: 20,
+        appUrl: 'https://sesyaz.com/?embed=true&agent=600b0d44'
+      };
+    </script>
+    <script src="https://sesyaz.com/voice-bot.js" async></script>
+    <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(() => {})
