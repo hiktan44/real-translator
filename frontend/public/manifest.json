@@ -1,7 +1,7 @@
 {
   "name": "Realtime Translator",
   "short_name": "RTranslator",
-  "description": "Gemini Live ile anlık sesli ve yazılı çeviri",
+  "description": "Yapay zeka ile anlık sesli ve yazılı çeviri",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

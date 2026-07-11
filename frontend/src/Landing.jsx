@@ -212,7 +212,7 @@ export default function Landing() {
       </nav>
 
       <header className="kp-hero">
-        <div className="kp-badge"><span className="kp-dot"></span>Gemini Live yapay zekasıyla gerçek zamanlı</div>
+        <div className="kp-badge"><span className="kp-dot"></span>Yapay zeka ile gerçek zamanlı</div>
         <h1 className="kp-h1">Her dili, konuşulduğu anda<br /><em>anlayın.</em></h1>
         <p className="kp-lead">
           Videolar, toplantılar, canlı yayınlar veya kendi konuşmanız — hepsi anadilinizde,
@@ -316,7 +316,7 @@ export default function Landing() {
       </Reveal>
 
       <footer className="kp-footer">
-        Realtime Translator © 2026 — Gemini Live teknolojisiyle güçlendirilmiştir
+        Realtime Translator © 2026 — Yapay zeka teknolojisiyle güçlendirilmiştir
       </footer>
     </div>
   )

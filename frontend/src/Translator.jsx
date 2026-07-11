@@ -243,7 +243,7 @@ export default function Translator({ token, user, onCredits }) {
       setError('Krediniz yok. Üstteki "Kredi Yükle" butonundan paket satın alın.')
       return
     }
-    if (!apiKey) { setError('Gemini API anahtarı eksik (frontend/.env → VITE_GEMINI_API_KEY).'); return }
+    if (!apiKey) { setError('Yapay zeka bağlantı anahtarı eksik. Lütfen yönetici ile iletişime geçin.'); return }
 
     let stream
     try {
@@ -305,7 +305,7 @@ export default function Translator({ token, user, onCredits }) {
       stream.getTracks().forEach(t => t.stop())
       srcAudioElRef.current?.pause()
       setHasVideo(false)
-      setError('Gemini bağlantısı kurulamadı: ' + (e?.message || e) + ' — Ayarlardan (⚙️) başka model deneyin.')
+      setError('Yapay zeka bağlantısı kurulamadı: ' + (e?.message || e) + (user?.role === 'admin' ? ' — Ayarlardan (⚙️) başka model deneyin.' : ''))
       return
     }
 
@@ -382,7 +382,7 @@ export default function Translator({ token, user, onCredits }) {
       <div style={S.container}>
         <div style={S.header}>
           <h1 style={S.title}>🎙️ Realtime Translator</h1>
-          <div style={S.subtitle}>Gemini Live ile anlık sesli + yazılı çeviri</div>
+          <div style={S.subtitle}>Yapay zeka ile anlık sesli + yazılı çeviri</div>
           {user?.role === 'admin' && <button style={S.gear} onClick={() => setShowSettings(true)} title="Model Ayarları">⚙️</button>}
         </div>
 
@@ -447,7 +447,7 @@ export default function Translator({ token, user, onCredits }) {
               </div>
             )}
             <div style={S.volBox}>
-              <label style={S.fieldLabel}>🗣 Çeviri Sesi (Gemini)</label>
+              <label style={S.fieldLabel}>🗣 Çeviri Sesi</label>
               <div style={S.volRow}>
                 <button style={S.muteBtn} onClick={() => setOutMuted(m => !m)} title="Çeviri sesini aç/kapat">
                   {outMuted ? '🔇' : '🔊'}
