@@ -1,5 +1,4 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
-import { GoogleGenAI, Modality } from '@google/genai'
 import { api } from './api.js'
 
 const ALL_LANGS = [
@@ -50,6 +49,13 @@ const MODELS = [
   'gemini-3.5-live-translate-preview',
   'gemini-2.5-flash-native-audio-preview-09-2025'
 ]
+
+// Canlı çeviri WebSocket'i aynı köken üzerinden (üretimde frontend backend ile aynı sunucuda).
+// Geliştirmede backend farklı porttaysa VITE_WS_BASE ile geçersiz kılınabilir.
+const WS_BASE = import.meta.env.VITE_WS_BASE ||
+  (typeof window !== 'undefined'
+    ? (window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host
+    : '')
 
 function floatToPcm16Base64(f32) {
   const i16 = new Int16Array(f32.length)
@@ -131,8 +137,9 @@ export default function Translator({ token, user, onCredits }) {
   const [outVol, setOutVol] = useState(100)
   const [outMuted, setOutMuted] = useState(false)
 
-  const sessionRef = useRef(null)
+  const wsRef = useRef(null)
   const streamRef = useRef(null)
+  const closingRef = useRef(false) // manuel durdurma ile beklenmeyen kapanışı ayırt eder
   const captureCtxRef = useRef(null)
   const playCtxRef = useRef(null)
   const playGainRef = useRef(null)
@@ -160,9 +167,11 @@ export default function Translator({ token, user, onCredits }) {
     tickRef.current = setInterval(tick, 60000)
   }
 
-  const [apiKey, setApiKey] = useState(import.meta.env.VITE_GEMINI_API_KEY || '')
+  // GÜVENLİK: AI anahtarı ARTIK tarayıcıya inmez. Live oturumu sunucuda kurulur (/ws/live).
+  // Burada yalnızca sunucuda anahtarın yapılandırılmış olup olmadığını öğreniriz.
+  const [aiReady, setAiReady] = useState(true)
   useEffect(() => {
-    api('/api/config').then(r => { if (r.geminiKey) setApiKey(r.geminiKey) }).catch(() => {})
+    api('/api/config').then(r => setAiReady(r.aiReady !== false)).catch(() => {})
   }, [])
 
   useEffect(() => { if (inputBoxRef.current) inputBoxRef.current.scrollTop = inputBoxRef.current.scrollHeight }, [inputText])
@@ -243,7 +252,7 @@ export default function Translator({ token, user, onCredits }) {
       setError('Krediniz yok. Üstteki "Kredi Yükle" butonundan paket satın alın.')
       return
     }
-    if (!apiKey) { setError('Yapay zeka bağlantı anahtarı eksik. Lütfen yönetici ile iletişime geçin.'); return }
+    if (!aiReady) { setError('Yapay zeka bağlantısı sunucuda yapılandırılmamış. Lütfen yönetici ile iletişime geçin.'); return }
 
     let stream
     try {
@@ -280,43 +289,63 @@ export default function Translator({ token, user, onCredits }) {
     streamRef.current = stream
 
     setConnecting(true)
+    closingRef.current = false
+
+    // Sunucu-proxy: Gemini/Vertex Live SUNUCUDA çalışır. Tarayıcı yalnızca mikrofon PCM'i yollar
+    // ve çeviriyi (yazı + ses) alır. Ham AI anahtarı tarayıcıya İNMEZ (backend/live.js).
+    let liveWs
     try {
-      const useVertex = import.meta.env.VITE_USE_VERTEX === 'true'
-      const ai = useVertex
-        ? new GoogleGenAI({ vertexai: true, apiKey })
-        : new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1alpha' } })
-      const session = await ai.live.connect({
-        model,
-        config: {
-          responseModalities: [Modality.AUDIO],
-          systemInstruction: buildInstruction(),
-          inputAudioTranscription: {},
-          outputAudioTranscription: {}
-        },
-        callbacks: {
-          onmessage: handleMessage,
-          onerror: (e) => setError('Bağlantı hatası: ' + (e?.message || 'bilinmeyen')),
-          onclose: (e) => { if (e && e.reason) setError('Oturum kapandı: ' + e.reason) }
-        }
-      })
-      sessionRef.current = session
+      liveWs = new WebSocket(`${WS_BASE}/ws/live?token=${encodeURIComponent(token)}`)
     } catch (e) {
       setConnecting(false)
       stream.getTracks().forEach(t => t.stop())
       srcAudioElRef.current?.pause()
       setHasVideo(false)
-      setError('Yapay zeka bağlantısı kurulamadı: ' + (e?.message || e) + (user?.role === 'admin' ? ' — Ayarlardan (⚙️) başka model deneyin.' : ''))
+      setError('Çeviri sunucusuna bağlanılamadı: ' + (e?.message || e))
       return
     }
+    wsRef.current = liveWs
+
+    liveWs.onmessage = (e) => {
+      let msg
+      try { msg = JSON.parse(e.data) } catch { return }
+      if (msg.type === 'live') handleMessage(msg)
+      else if (msg.type === 'ready') { setConnecting(false); setIsActive(true) }
+      else if (msg.type === 'error') { setError('Çeviri başlatılamadı: ' + (msg.error || 'bilinmeyen')); stopAll() }
+    }
+    liveWs.onclose = (e) => {
+      if (!closingRef.current) {
+        setError(e?.reason ? 'Oturum kapandı: ' + e.reason : 'Oturum kapandı. Krediniz bitmiş olabilir.')
+        stopAll()
+      }
+    }
+
+    // Bağlantı açılmasını bekle, sonra config (dil istemi) gönder
+    try {
+      await new Promise((resolve, reject) => {
+        if (liveWs.readyState === 1) return resolve()
+        liveWs.addEventListener('open', () => resolve(), { once: true })
+        liveWs.addEventListener('error', () => reject(new Error('bağlantı hatası')), { once: true })
+      })
+    } catch {
+      setConnecting(false)
+      stream.getTracks().forEach(t => t.stop())
+      srcAudioElRef.current?.pause()
+      setHasVideo(false)
+      setError('Çeviri sunucusuna bağlanılamadı.')
+      return
+    }
+    try { liveWs.send(JSON.stringify({ type: 'config', instruction: buildInstruction(), model })) } catch {}
 
     const ctx = new AudioContext({ sampleRate: 16000 })
     captureCtxRef.current = ctx
     const source = ctx.createMediaStreamSource(stream)
     const proc = ctx.createScriptProcessor(4096, 1, 1)
     proc.onaudioprocess = (e) => {
-      if (!sessionRef.current) return
+      const ws = wsRef.current
+      if (!ws || ws.readyState !== 1) return
       const b64 = floatToPcm16Base64(e.inputBuffer.getChannelData(0))
-      try { sessionRef.current.sendRealtimeInput({ audio: { data: b64, mimeType: 'audio/pcm;rate=16000' } }) } catch {}
+      try { ws.send(JSON.stringify({ type: 'mic', data: b64 })) } catch {}
     }
     const mute = ctx.createGain()
     mute.gain.value = 0
@@ -324,15 +353,18 @@ export default function Translator({ token, user, onCredits }) {
     proc.connect(mute)
     mute.connect(ctx.destination)
 
-    setConnecting(false)
-    setIsActive(true)
-    startTicking()
+    // Sunucu 'ready' ile de aktif eder; yine de burada aktif say (kapatılmadıysa)
+    if (!closingRef.current) {
+      setConnecting(false)
+      setIsActive(true)
+    }
   }
 
   const stopAll = () => {
+    closingRef.current = true
     clearInterval(tickRef.current)
-    try { sessionRef.current?.close() } catch {}
-    sessionRef.current = null
+    try { wsRef.current?.close() } catch {}
+    wsRef.current = null
     streamRef.current?.getTracks().forEach(t => t.stop())
     captureCtxRef.current?.close().catch(() => {})
     captureCtxRef.current = null

@@ -12,14 +12,12 @@ RUN cd frontend && NODE_ENV=development npm install --include=dev
 COPY backend backend
 COPY frontend frontend
 
-# Frontend derleme (Gemini anahtarı derleme sırasında gömülür)
-ARG VITE_GEMINI_API_KEY
-ARG VITE_USE_VERTEX=false
-ENV VITE_GEMINI_API_KEY=$VITE_GEMINI_API_KEY
-ENV VITE_USE_VERTEX=$VITE_USE_VERTEX
+# Frontend derleme.
+# GÜVENLİK: AI anahtarı ARTIK bundle'a GÖMÜLMEZ. Live oturumu sunucuda kurulur (backend/live.js).
+# Anahtar RUNTIME ortam değişkeni olarak verilir: GEMINI_API_KEY (ve isteğe bağlı USE_VERTEX=true).
+# Bu değişkenler Coolify'da "Environment Variables" olarak eklenir, BUILD ARG olarak DEĞİL.
 RUN cd frontend && npx vite build
 
-# Kalıcı veri klasörü (data.json burada tutulur)
 ENV NODE_ENV=production
 EXPOSE 3000
 

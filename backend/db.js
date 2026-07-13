@@ -25,7 +25,8 @@ const defaults = {
     stripe_secret: '',
     stripe_public: '',
     iyzico_api_key: '',
-    iyzico_secret: ''
+    iyzico_secret: '',
+    allow_registration: '0'
   }
 }
 
