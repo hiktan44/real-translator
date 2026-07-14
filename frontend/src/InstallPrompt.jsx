@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react'
+import { IS_NATIVE } from './api.js'
 
 export default function InstallPrompt() {
+  // Native uygulamada PWA kurulum çubuğu gereksiz
+  if (IS_NATIVE) return null
   const [deferred, setDeferred] = useState(null)
   const [isIos, setIsIos] = useState(false)
   const [hidden, setHidden] = useState(false)

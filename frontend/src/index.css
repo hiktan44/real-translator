@@ -3,3 +3,7 @@ html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
 body { font-family: 'Segoe UI', system-ui, sans-serif; }
 #root { max-width: 100%; overflow-x: hidden; }
 img, svg, video, canvas { max-width: 100%; height: auto; }
+
+/* Native (Capacitor) uygulamada üst çubuklar çentik/status bar altına taşmasın */
+html.native-app .kp-nav { padding-top: calc(16px + env(safe-area-inset-top)); }
+html.native-app .rt-topbar { padding-top: calc(12px + env(safe-area-inset-top)); }
