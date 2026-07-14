@@ -7,8 +7,8 @@ export default function WhatsAppButton() {
   return (
     <a href={link} target="_blank" rel="noreferrer" title="WhatsApp'tan yazın"
        style={{
-         position: 'fixed', left: '18px', bottom: '18px', zIndex: 6000,
-         width: '58px', height: '58px', borderRadius: '50%',
+         position: 'fixed', left: '18px', bottom: '92px', zIndex: 6000,
+         width: '54px', height: '54px', borderRadius: '50%',
          background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center',
          boxShadow: '0 6px 20px rgba(37,211,102,0.45)', textDecoration: 'none',
          transition: 'transform .2s ease'
