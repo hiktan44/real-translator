@@ -1,0 +1,14 @@
+{
+  "appId": "com.cevirist.app",
+  "appName": "Çevirist",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

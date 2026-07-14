@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { api, saveAuth } from './api.js'
+import { api, saveAuth, IS_NATIVE } from './api.js'
 
 const L = {
   page: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg,#0f172a,#1e1b4b)', fontFamily: "'Segoe UI',system-ui,sans-serif", padding: '20px' },
@@ -25,8 +25,10 @@ export default function Login({ onAuth }) {
   const [busy, setBusy] = useState(false)
   const googleDivRef = useRef(null)
 
-  // Google ile giriş butonu
+  // Google ile giriş butonu — native uygulamada gizli (Google, webview içinde
+  // OAuth'u "disallowed_useragent" ile engeller; mobilde e-posta/şifre kullanılır).
   useEffect(() => {
+    if (IS_NATIVE) return
     let cancelled = false
     api('/api/config').then(({ googleClientId }) => {
       if (!googleClientId || cancelled) return
@@ -83,12 +85,16 @@ export default function Login({ onAuth }) {
         <div style={L.title}>Çevirist</div>
         <div style={L.sub}>{isRegister ? 'Yeni hesap oluşturun' : 'Hesabınıza giriş yapın'}</div>
 
-        <div ref={googleDivRef} style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}></div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '14px 0 4px', color: '#64748b', fontSize: '12px' }}>
-          <div style={{ flex: 1, height: '1px', background: '#334155' }}></div>
-          veya e-posta ile
-          <div style={{ flex: 1, height: '1px', background: '#334155' }}></div>
-        </div>
+        {!IS_NATIVE && (
+          <>
+            <div ref={googleDivRef} style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '14px 0 4px', color: '#64748b', fontSize: '12px' }}>
+              <div style={{ flex: 1, height: '1px', background: '#334155' }}></div>
+              veya e-posta ile
+              <div style={{ flex: 1, height: '1px', background: '#334155' }}></div>
+            </div>
+          </>
+        )}
 
         <form onSubmit={submit}>
           {isRegister && (

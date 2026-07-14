@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
-import { api } from './api.js'
+import { api, NATIVE_WS_BASE } from './api.js'
 
 const ALL_LANGS = [
   { code: 'af', name: 'Afrikaanca', prompt: 'Afrikaans' }, { code: 'de', name: 'Almanca', prompt: 'German', top: 1 },
@@ -52,7 +52,8 @@ const MODELS = [
 
 // Canlı çeviri WebSocket'i aynı köken üzerinden (üretimde frontend backend ile aynı sunucuda).
 // Geliştirmede backend farklı porttaysa VITE_WS_BASE ile geçersiz kılınabilir.
-const WS_BASE = import.meta.env.VITE_WS_BASE ||
+// Native (iOS/Android) uygulamada WebSocket doğrudan üretim sunucusuna bağlanır.
+const WS_BASE = NATIVE_WS_BASE || import.meta.env.VITE_WS_BASE ||
   (typeof window !== 'undefined'
     ? (window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host
     : '')

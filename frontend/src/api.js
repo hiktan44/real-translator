@@ -1,4 +1,15 @@
-const BASE = import.meta.env.DEV ? 'http://localhost:3000' : ''
+import { Capacitor } from '@capacitor/core'
+
+// Native (iOS/Android) uygulamada API her zaman üretim sunucusuna gider;
+// web'de aynı köken (dev'de localhost backend) kullanılır.
+const PROD_ORIGIN = 'https://cevirist.com'
+export const IS_NATIVE = Capacitor.isNativePlatform()
+
+const BASE = IS_NATIVE ? PROD_ORIGIN : (import.meta.env.DEV ? 'http://localhost:3000' : '')
+
+export const API_BASE = BASE
+// Canlı çeviri WebSocket kökeni (native'de üretim sunucusu, web'de sayfa kökeni)
+export const NATIVE_WS_BASE = IS_NATIVE ? PROD_ORIGIN.replace(/^http/, 'ws') : null
 
 export async function api(path, { method = 'GET', body, token } = {}) {
   const headers = { 'Content-Type': 'application/json' }

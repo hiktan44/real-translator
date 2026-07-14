@@ -19,7 +19,9 @@ const APP_URL = process.env.APP_URL || 'http://localhost:5173'
 
 const app = express()
 // CORS: yalnızca uygulamanın kendi kaynağına izin ver (eskiden herkese açıktı)
-const CORS_ORIGINS = (process.env.CORS_ORIGINS || APP_URL).split(',').map(s => s.trim()).filter(Boolean)
+// Capacitor mobil uygulama origin'leri (iOS: capacitor://localhost, Android: https://localhost)
+const MOBILE_ORIGINS = ['capacitor://localhost', 'https://localhost', 'http://localhost']
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || APP_URL).split(',').map(s => s.trim()).filter(Boolean).concat(MOBILE_ORIGINS)
 app.use(cors({
   origin(origin, cb) {
     if (!origin || CORS_ORIGINS.includes(origin)) return cb(null, true)
