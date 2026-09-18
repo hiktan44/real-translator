@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url'
 import { WebSocketServer } from 'ws'
 import { db, save, nextId, addLog } from './db.js'
 import { LiveSession, hasKey } from './live.js'
+import { registerAppleAds } from './appleAds.js'
 
 dotenv.config()
 
@@ -92,6 +93,9 @@ function adminOnly(req, res, next) {
   if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Yetki yok' })
   next()
 }
+
+// ===== Apple Ads atıf ölçümü (kelime başına harcama / ödeyen kullanıcı) =====
+registerAppleAds(app, { auth, adminOnly, db, save, addLog })
 
 // ===== Kayıt / Giriş =====
 app.post('/api/register', rateLimit({ windowMs: 3600000, max: 5 }), (req, res) => {

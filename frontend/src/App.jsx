@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { api, loadAuth, saveAuth, clearAuth } from './api.js'
+import { sendAppleAdsAttribution } from './appleAds.js'
 import Landing from './Landing.jsx'
 import { Gizlilik, KVKK, Kullanim, Mesafeli, Hakkimizda, Iletisim } from './Legal.jsx'
 
@@ -136,6 +137,11 @@ export default function App() {
   useEffect(() => {
     if (token) api('/api/me', { token }).then(r => setUser(r.user)).catch(() => logout())
   }, [])
+
+  // iOS: Apple Ads atıf token'ını kurulum başına bir kez backend'e gönder
+  useEffect(() => {
+    if (token && user?.id) sendAppleAdsAttribution(token, user.id)
+  }, [token, user?.id])
 
   const lp = legalPage(hash)
   if (lp) return lp
