@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import AdServices
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -46,4 +47,37 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+// MARK: - Apple Ads atıf eklentisi
+// Apple Ads (Search Ads) atıf token'ını JS tarafına verir. ATT izni GEREKMEZ.
+// JS: registerPlugin('AppleAds').getAttributionToken() -> { token }
+@objc(AppleAdsPlugin)
+public class AppleAdsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "AppleAdsPlugin"
+    public let jsName = "AppleAds"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "getAttributionToken", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func getAttributionToken(_ call: CAPPluginCall) {
+        if #available(iOS 14.3, *) {
+            do {
+                let token = try AAAttribution.attributionToken()
+                call.resolve(["token": token])
+            } catch {
+                call.reject("Apple Ads token alınamadı: \(error.localizedDescription)")
+            }
+        } else {
+            call.reject("iOS 14.3 veya üstü gerekli")
+        }
+    }
+}
+
+// Uygulamaya özel eklentiyi kaydetmek için Capacitor köprü denetleyicisi
+// (Main.storyboard bu sınıfı kullanır).
+class MainViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(AppleAdsPlugin())
+    }
 }
