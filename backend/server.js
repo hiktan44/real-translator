@@ -10,7 +10,7 @@ import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import { WebSocketServer } from 'ws'
 import { db, save, nextId, addLog } from './db.js'
-import { LiveSession, hasKey } from './live.js'
+import { LiveSession, hasKey, DEFAULT_LIVE_MODEL, LIVE_MODELS } from './live.js'
 
 dotenv.config()
 
@@ -389,10 +389,7 @@ if (fs.existsSync(distDir)) {
 // Tarayıcı /ws/live'a bağlanır, config (dil istemi) + mikrofon PCM'i yollar, çeviriyi geri alır.
 const server = http.createServer(app)
 const wss = new WebSocketServer({ noServer: true })
-const ALLOWED_MODELS = new Set([
-  'gemini-3.5-live-translate-preview',
-  'gemini-2.5-flash-native-audio-preview-09-2025'
-])
+const ALLOWED_MODELS = new Set(LIVE_MODELS)
 
 server.on('upgrade', (req, socket, head) => {
   let url
@@ -411,9 +408,10 @@ server.on('upgrade', (req, socket, head) => {
     let session = null
 
     const startSession = async (instruction, model) => {
+      const resolvedModel = ALLOWED_MODELS.has(model) ? model : DEFAULT_LIVE_MODEL
       session = new LiveSession({
         instruction,
-        model: ALLOWED_MODELS.has(model) ? model : 'gemini-3.5-live-translate-preview',
+        model: resolvedModel,
         onOutput: (kind, data) => {
           if (kind === 'src') send({ type: 'live', serverContent: { inputTranscription: { text: data } } })
           else if (kind === 'out') send({ type: 'live', serverContent: { outputTranscription: { text: data } } })
@@ -425,7 +423,7 @@ server.on('upgrade', (req, socket, head) => {
           // Kredi düşümü: dakikada 1 (admin muaf); biterse oturumu kapat
           const u = db.users.find(x => x.id === user.id)
           if (!u) return
-          db.usage.push({ id: nextId(), userId: u.id, mode: 'live', model, seconds: 60, at: Date.now() })
+          db.usage.push({ id: nextId(), userId: u.id, mode: 'live', model: session?.model || resolvedModel, seconds: 60, at: Date.now() })
           if (u.role !== 'admin') {
             u.credits -= 1
             save()

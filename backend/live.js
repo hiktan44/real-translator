@@ -5,6 +5,14 @@
 // gömülmez. Böylece anahtar herkese açık JS paketinde görünmez.
 import { GoogleGenAI, Modality } from '@google/genai'
 
+export const DEFAULT_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-3.5-live-translate-preview'
+export const FALLBACK_LIVE_MODEL = process.env.GEMINI_LIVE_FALLBACK_MODEL || 'gemini-3.8-live'
+export const LIVE_MODELS = Array.from(new Set([
+  DEFAULT_LIVE_MODEL,
+  'gemini-3.5-live-translate-preview',
+  'gemini-3.8-live'
+]))
+
 export function hasKey() {
   return !!process.env.GEMINI_API_KEY
 }
@@ -13,7 +21,7 @@ export class LiveSession {
   // opts: { instruction, model, onOutput(kind,data), onCreditTick(), onClose() }
   constructor({ instruction, model, onOutput, onCreditTick }) {
     this.instruction = instruction
-    this.model = model || 'gemini-3.5-live-translate-preview'
+    this.model = model || DEFAULT_LIVE_MODEL
     this.onOutput = onOutput
     this.onCreditTick = onCreditTick
     this.live = null
@@ -29,8 +37,8 @@ export class LiveSession {
       ? new GoogleGenAI({ vertexai: true, apiKey: key })
       : new GoogleGenAI({ apiKey: key, httpOptions: { apiVersion: 'v1alpha' } })
 
-    this.live = await ai.live.connect({
-      model: this.model,
+    const connectWithModel = (targetModel) => ai.live.connect({
+      model: targetModel,
       config: {
         responseModalities: [Modality.AUDIO],
         systemInstruction: this.instruction,
@@ -44,9 +52,21 @@ export class LiveSession {
       }
     })
 
+    try {
+      this.live = await connectWithModel(this.model)
+    } catch (err) {
+      if (this.model !== FALLBACK_LIVE_MODEL) {
+        console.warn(`[live] ${this.model} bağlantı hatası, ${FALLBACK_LIVE_MODEL} yedeğine geçiliyor:`, err?.message || err)
+        this.model = FALLBACK_LIVE_MODEL
+        this.live = await connectWithModel(this.model)
+      } else {
+        throw err
+      }
+    }
+
     // Kredi: dakikada 1 (sahibinden düşülür — çağıran taraf onCreditTick ile yönetir)
     this.creditTimer = setInterval(() => { this.onCreditTick?.() }, 60000)
-    console.log('[live] Sunucu tarafı çeviri oturumu başladı')
+    console.log(`[live] Sunucu tarafı çeviri oturumu başladı (${this.model})`)
   }
 
   onLiveMessage(msg) {

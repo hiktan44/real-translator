@@ -45,10 +45,12 @@ const IS_MOBILE = typeof navigator !== 'undefined' && (
   !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
 )
 
-const MODELS = [
+const DEFAULT_LIVE_MODEL = import.meta.env.VITE_GEMINI_LIVE_MODEL || 'gemini-3.5-live-translate-preview'
+const MODELS = Array.from(new Set([
+  DEFAULT_LIVE_MODEL,
   'gemini-3.5-live-translate-preview',
-  'gemini-2.5-flash-native-audio-preview-09-2025'
-]
+  'gemini-3.8-live'
+]))
 
 // Canlı çeviri WebSocket'i aynı köken üzerinden (üretimde frontend backend ile aynı sunucuda).
 // Geliştirmede backend farklı porttaysa VITE_WS_BASE ile geçersiz kılınabilir.
